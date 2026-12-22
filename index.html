@@ -83,29 +83,27 @@ footer{width:min(95%,790px);flex:none;padding:0 0 max(23px,env(safe-area-inset-b
 #close{width:36px;height:36px;padding:0;font-size:23px;float:right}
 #benchTitle{font:600 24px/36px var(--serif);letter-spacing:.1em;margin:0;color:#ffe8bd}
 #instruction{font-size:14px;color:#c5deea;margin:6px 0 16px}
-#positions,#people{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
-#positions button{font-size:14px;height:36px;padding:0;border-radius:10px;background:#07182778}
-#positions button[aria-pressed=true]{background:var(--ivory);color:#11253a;font-weight:600}
-#people{margin-top:16px}
-#people button{position:relative;display:flex;flex-direction:column;gap:0;padding:0 0 7px;min-width:0;height:auto;border-radius:14px;font-size:14px;color:#e2eef5;background:radial-gradient(ellipse at center,#ffffff12,transparent),#06182c61}
-#people button img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
-#people button.here:after{content:"✓";position:absolute;top:3px;right:3px;font:bold 11px/16px system-ui;color:#112737;background:#ffe6b5;border-radius:50%;width:16px;height:16px}
-#people button:hover,#positions button:hover{border-color:#fff0bd80}
-#people button[aria-pressed=true]{background:#345365;border-color:var(--gold);box-shadow:0 0 12px #ffdf801f;color:var(--gold)}
-#actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:18px}
-#actions button{height:38px;padding:0 15px;font-size:14px}
-#remove{margin-right:auto;color:#ffc9b1}
-#remove:disabled{opacity:.5;cursor:default}
-#newTeam{background:var(--ivory);color:#19334a;font-weight:600}
+#people{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:16px}
+#people>*{position:relative;display:flex;align-items:center;flex-direction:column;gap:0;padding:3px 0 7px;min-width:0;height:auto;border:1px solid var(--line);border-radius:14px;font-size:14px;color:#e2eef5;background:radial-gradient(ellipse at center,#ffffff12,transparent),#06182c61;cursor:pointer;user-select:none}
+#people img{width:100%;aspect-ratio:1;object-fit:contain;pointer-events:none}
+#people input{position:absolute;top:4px;right:4px;margin:0;appearance:none;-webkit-appearance:none;cursor:inherit;width:17px;height:17px;border:1px solid #b1cedd;border-radius:5px;background:#0b2339}
+#people input:checked{background:#ffe2a7;border-color:#ffe2a7}
+#people input:checked:after{content:"";display:block;width:4px;height:8px;border:solid #12334a;border-width:0 2px 2px 0;transform:rotate(45deg);margin:1px auto}
+#people label:focus-within{outline:2px solid #fff;outline-offset:2px}
+#people .locked{cursor:not-allowed;opacity:.72}
+#people>*:not(.locked):hover{border-color:#fff0bd80}
+#people .chosen,#people button[aria-pressed=true]{background:#345365;border-color:var(--gold);box-shadow:0 0 12px #ffdf801f;color:var(--gold)}
+#actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+#count{color:#ffda9d;font-size:15px;font-variant-numeric:tabular-nums}
+#confirmTeam{height:42px;padding:0 26px;background:var(--ivory);color:#19334a;font-weight:600}
+#confirmTeam:hover{background:#ffda9d}
+#cast button:only-child{width:auto;min-width:108px}
 @media(max-width:726px){
   #lineup{padding:15px;border-radius:18px}
   #people{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
-  #people button{font-size:13px;padding:1px 0 4px}
-  #people button img{max-width:9.2vh;max-width:9.2dvh}
+  #people>*{font-size:13px;padding:4px 0}
+  #people img{max-width:9.2vh;max-width:9.2dvh}
   #actions{gap:5px;margin-top:12px}
-  #actions button{padding:0 10px;font-size:13px}
-  #positions{gap:3px}
-  #positions button{height:36px;font-size:clamp(10px,2.95vw,13px);border-radius:9px}
   #instruction{font-size:13px;margin:4px 0 10px}
   #editTeam{height:38px}
   #cast button{gap:5px;padding:0 4px}
@@ -113,7 +111,7 @@ footer{width:min(95%,790px);flex:none;padding:0 0 max(23px,env(safe-area-inset-b
 @media(max-width:380px){
   #snow span{display:inline}
   #lineup{padding:11px}
-  #actions button{padding:0 7px;font-size:12px}
+  #instruction{font-size:12px}
   #cast button{font-size:13px}
 }
 @media(max-height:625px){#editTeam{height:32px}}
@@ -141,9 +139,8 @@ footer{width:min(95%,790px);flex:none;padding:0 0 max(23px,env(safe-area-inset-b
 <button id="close" aria-label="关闭">×</button>
 <h2 id="benchTitle">调整阵容</h2>
 <p id="instruction"></p>
-<div id="positions" role="group" aria-label="选择站位"></div>
 <div id="people" role="group" aria-label="全体角色"></div>
-<div id="actions"><button id="remove">移出</button><button id="oldTeam">初始阵容</button><button id="newTeam">新人合照</button></div>
+<div id="actions"><span id="count" role="status"></span><button id="confirmTeam">选好了</button></div>
 </dialog>
 <audio id="bells" loop preload="auto" src="audio/bells.mp3"></audio>
 <script type="application/json" id="clips">[
@@ -198,6 +195,14 @@ footer{width:min(95%,790px);flex:none;padding:0 0 max(23px,env(safe-area-inset-b
       {
         "line": "这座城市安全了！呃，严格说是剩下的半座。可我又不是圣人！",
         "clip": "audio/00-11.mp3"
+      },
+      {
+        "line": "奇乐，你和我，一起到最后吧！",
+        "clip": "audio/00-12.mp3"
+      },
+      {
+        "line": "奇乐，不用想太多，有时候炸一下就想通了。",
+        "clip": "audio/00-13.mp3"
       }
     ]
   },
@@ -252,6 +257,14 @@ footer{width:min(95%,790px);flex:none;padding:0 0 max(23px,env(safe-area-inset-b
       {
         "line": "好了，各位，过来拿一下试管，走之前别忘了采集样本。",
         "clip": "audio/01-11.mp3"
+      },
+      {
+        "line": "雷兹，我发现了一张新专辑，简直绝了，你非听不可！不过，还是等任务结束吧，如果我们还活着的话。",
+        "clip": "audio/01-12.mp3"
+      },
+      {
+        "line": "逼疯他们，雷兹！你最擅长这个。",
+        "clip": "audio/01-13.mp3"
       }
     ]
   },
@@ -2242,18 +2255,23 @@ return {turn,choose,mode,lineup,assign,arrangeTeam,busy:()=>!!drag,shake:snowsto
     })
   }
   const panel=$('lineup');
-  let target=0;
+  let draft,preferred;
   function button(text,click){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;return b
   }
   function render(){
-    game.lineup().forEach((i,j)=>{
-      const b=$('cast').children[j];
+    const bar=$('cast'),shown=solo?[selected]:game.lineup();
+    if(bar.children.length!==shown.length){
+      bar.textContent='';
+      shown.forEach((_,j)=>bar.appendChild(button('',()=>seat(j))))
+    }
+    shown.forEach((i,j)=>{
+      const b=bar.children[j];
       b.classList.toggle('empty',i<0);
-      b.textContent=i<0?(solo?'选人':'＋ 空位'):cast[i].name;
+      b.textContent=i<0?'＋ 空位':cast[i].name;
       b.style.setProperty('--paint',colors[i]||'#a7cee5');
       b.setAttribute('aria-pressed',i>=0&&selected===i);
-      b.setAttribute('aria-label',i<0?(solo?'选人':'补充第'+(j+1)+'位'):cast[i].name)
+      b.setAttribute('aria-label',i<0?'补充第'+(j+1)+'位':cast[i].name)
     });
     $('who').textContent=selected<0?'':cast[selected].name;
     $('said').textContent=selected<0?(solo?'点角色听原声，拖动旋转':'点角色听原声 · 拖动换位 · 拖出球外移走'):lastTrack.line
@@ -2269,31 +2287,43 @@ return {turn,choose,mode,lineup,assign,arrangeTeam,busy:()=>!!drag,shake:snowsto
     $('who').textContent=cast[i].name;
     $('said').textContent=out?'松手移出水晶球':slot>=0?'松手移到空位':j<0?'拖到角色身上换位，拖出球外移走':'松手与'+cast[j].name+'交换位置'
   }
-  function updatePanel(){
-    const team=game.lineup(),current=solo?selected:team[target];
-    $('benchTitle').textContent=solo?'单人欣赏':'调整阵容';
-    $('positions').hidden=$('actions').hidden=solo;
-    $('instruction').textContent=solo?'选择一位角色，不会改变合照阵容。':'先选站位，再点头像。选择在场角色可交换位置。';
-    $('remove').disabled=current<0;
-    $('remove').textContent=current<0?'空位':'移出'+cast[current].name;
-    team.forEach((i,j)=>{
-      const b=$('positions').children[j];
-      b.textContent=i<0?'＋':cast[i].name;
-      b.setAttribute('aria-label','站位 '+(j+1)+' '+(i<0?'空位':cast[i].name));
-      b.setAttribute('aria-pressed',target===j)
-    });
-    cast.forEach((v,i)=>{
-      const b=$('people').children[i],present=!solo&&team.includes(i);
-      b.classList.toggle('here',present);
-      b.setAttribute('aria-pressed',current===i);
-      b.setAttribute('aria-label',v.name+(present?'，已在场':''))
+  function updateChecks(){
+    const full=draft.size===7;
+    $('count').textContent='已选 '+draft.size+' / 7';
+    $('instruction').textContent=full?'已选满，取消勾选后可换人。':'最多选七人，回到球内拖动换位。';
+    $('people').querySelectorAll('input').forEach((box,i)=>{
+      box.checked=draft.has(i);
+      box.disabled=full&&!box.checked;
+      box.parentElement.classList.toggle('chosen',box.checked);
+      box.parentElement.classList.toggle('locked',box.disabled)
     })
   }
   function pick(j=-1){
     if(game.busy()||panel.open)return;
-    const list=game.lineup();
-    target=j>=0?j:list.includes(-1)?list.indexOf(-1):Math.max(0,list.indexOf(selected));
-    updatePanel();
+    preferred=j;
+    draft=new Set(game.lineup().filter(i=>i>=0));
+    $('benchTitle').textContent=solo?'选择角色':'调整阵容';
+    $('actions').hidden=solo;
+    $('people').textContent='';
+    cast.forEach((v,i)=>{
+      const card=solo?button(v.name,()=>{dismiss();game.choose(i,true)}):document.createElement('label');
+      if(solo){
+        card.setAttribute('aria-pressed',selected===i)
+      }else{
+        const box=document.createElement('input');
+        box.type='checkbox';
+        box.onchange=()=>{
+          if(!box.checked)draft.delete(i);
+          else if(draft.size<7)draft.add(i);
+          updateChecks()
+        };
+        card.append(box,v.name)
+      }
+      const img=new Image();img.src=portraits[i];img.alt='';img.draggable=false;
+      card.prepend(img);$('people').appendChild(card)
+    });
+    if(solo)$('instruction').textContent='点头像切换角色，合照阵容保持不变。';
+    else updateChecks();
     if(panel.showModal)panel.showModal();else panel.setAttribute('open','');
     panel.scrollTop=0;game.pause(true)
   }
@@ -2309,28 +2339,21 @@ return {turn,choose,mode,lineup,assign,arrangeTeam,busy:()=>!!drag,shake:snowsto
   });
   $('close').onclick=dismiss;
   $('editTeam').onclick=()=>pick();
-  $('remove').onclick=()=>{game.assign(target,-1);dismiss()};
-  for(let offset of [0,7]){
-    $(offset?'newTeam':'oldTeam').onclick=()=>{
-      game.arrangeTeam([0,1,2,3,4,5,6].map(i=>i+offset));game.mode(false);dismiss()
+  $('confirmTeam').onclick=()=>{
+    const team=game.lineup().map(i=>draft.has(i)?i:-1);
+    for(const i of draft){
+      if(team.includes(i))continue;
+      const slot=team[preferred]===-1?preferred:team.indexOf(-1);
+      if(slot>=0)team[slot]=i
     }
-  }
+    game.arrangeTeam(team);
+    dismiss()
+  };
   function seat(j){
+    if(solo){game.choose(selected,true);return}
     const i=game.lineup()[j];
     if(i<0)pick(j);else game.choose(i,true)
   }
-  game.lineup().forEach((_,j)=>{
-    $('cast').appendChild(button('',()=>seat(j)));
-    $('positions').appendChild(button('',()=>{target=j;updatePanel()}))
-  });
-  cast.forEach((v,i)=>{
-    const b=button(v.name,()=>{
-      dismiss();
-      if(solo)game.choose(i,true);else game.assign(target,i)
-    });
-    const img=new Image();img.src=portraits[i];img.alt='';img.draggable=false;
-    b.style.setProperty('--paint',colors[i]);b.prepend(img);$('people').appendChild(b)
-  });
   function mode(one){
     if(game.busy())return;
     solo=one;
@@ -2345,7 +2368,7 @@ return {turn,choose,mode,lineup,assign,arrangeTeam,busy:()=>!!drag,shake:snowsto
   window.addEventListener('keydown',e=>{
     if(panel.open||game.busy())return;
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();game.turn(e.key==='ArrowRight'?1:-1)}
-    if(/^[1-7]$/.test(e.key))seat(Number(e.key)-1);
+    if(/^[1-7]$/.test(e.key)&&(!solo||e.key==='1'))seat(Number(e.key)-1);
     if(e.code==='Space'&&e.target===document.body){e.preventDefault();game.shake()}
   });
   render()
